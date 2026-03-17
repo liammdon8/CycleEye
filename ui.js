@@ -393,13 +393,21 @@ appState.subscribe((state) => {
         glowColor = 'rgba(255,255,255,0.02)';
         DOM.roi.innerText = `0.00%`;
         DOM.cagr.innerText = `0.00%`;
+        DOM.roi.title = `0.00%`;
+        DOM.cagr.title = `0.00%`;
     } else {
         const isProfit = metrics.roi >= 0;
         const sign = isProfit ? '+' : '';
         themeColor = isProfit ? '#00E676' : '#FF1744';
         glowColor = isProfit ? 'rgba(0,230,118,0.05)' : 'rgba(255,23,68,0.05)';
-        DOM.roi.innerText = `${sign}${metrics.roi.toFixed(2)}%`;
-        DOM.cagr.innerText = `${sign}${metrics.cagr.toFixed(2)}%`;
+        
+        const formattedRoi = Engine.formatPercent(metrics.roi);
+        const formattedCagr = Engine.formatPercent(metrics.cagr);
+        
+        DOM.roi.innerText = `${sign}${formattedRoi}%`;
+        DOM.roi.title = `${sign}${formattedRoi}%`;
+        DOM.cagr.innerText = `${sign}${formattedCagr}%`;
+        DOM.cagr.title = `${sign}${formattedCagr}%`;
     }
 
     // Apply Theme Colors dynamically

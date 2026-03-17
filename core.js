@@ -69,6 +69,7 @@ const AssetRepository = {
 // --- 2. ENGINE MATH ---
 const Engine = {
     formatMoney: (amount) => new Intl.NumberFormat('zh-CN', { style: 'currency', currency: 'CNY', maximumFractionDigits: 0 }).format(amount),
+    formatPercent: (val) => new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(val),
     getPriceAtYear: (asset, targetYear) => {
         if (targetYear < asset.ipoYear) return null;
         let p = asset.timeline[targetYear];

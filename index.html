@@ -118,9 +118,9 @@
             </div>
             
             <!-- Search Box -->
-            <div class="relative w-full md:w-80" id="search-container">
-                <label class="text-[9px] uppercase tracking-[0.2em] text-white/40 mb-1 absolute -top-5 left-0 hidden md:block">检索资产时空坐标</label>
-                <div class="relative">
+            <div class="relative w-full md:w-80 flex flex-col" id="search-container">
+                <label class="text-[9px] uppercase tracking-[0.2em] text-white/40 mb-1 hidden md:block">检索资产时空坐标</label>
+                <div class="relative w-full">
                     <input type="text" id="ui-search" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2.5 text-sm text-truth focus:outline-none focus:bg-white/10 focus:border-white/30 transition-all placeholder:text-white/20 shadow-inner" placeholder="输入资产代码或名称..." autocomplete="off">
                     <button id="btn-show-all" class="absolute right-10 top-2.5 text-[10px] text-white/40 hover:text-white transition-colors border border-white/10 px-2 py-0.5 rounded bg-white/5 z-10">ALL</button>
                     <svg class="w-4 h-4 text-white/30 absolute right-4 top-3 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
@@ -183,13 +183,13 @@
                 </div>
 
                 <div class="grid grid-cols-2 gap-4 border-t border-white/10 pt-5 md:pt-6">
-                    <div class="flex flex-col gap-2">
-                        <span class="text-[10px] uppercase tracking-[0.2em] text-white/40">总回报率 (ROI)</span>
-                        <div class="text-xl md:text-2xl font-mono transition-colors duration-500" id="ui-roi">+0.00%</div>
+                    <div class="flex flex-col gap-2 min-w-0">
+                        <span class="text-[10px] uppercase tracking-[0.2em] text-white/40 truncate">总回报率 (ROI)</span>
+                        <div class="text-xl md:text-2xl font-mono transition-colors duration-500 truncate" id="ui-roi" title="+0.00%">+0.00%</div>
                     </div>
-                    <div class="flex flex-col gap-2">
-                        <span class="text-[10px] uppercase tracking-[0.2em] text-white/40">年复合增长 (CAGR)</span>
-                        <div class="text-xl md:text-2xl font-mono transition-colors duration-500" id="ui-cagr">+0.00%</div>
+                    <div class="flex flex-col gap-2 min-w-0">
+                        <span class="text-[10px] uppercase tracking-[0.2em] text-white/40 truncate">年复合增长 (CAGR)</span>
+                        <div class="text-xl md:text-2xl font-mono transition-colors duration-500 truncate" id="ui-cagr" title="+0.00%">+0.00%</div>
                     </div>
                 </div>
             </div>

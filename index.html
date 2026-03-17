@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>周期之眼 | Eye of Cycles 1978-2025</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=JetBrains+Mono:wght@100;300;400;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        void: '#0B0F19',
+                        truth: '#E2E0D8',
+                        neonGreen: '#00E676',
+                        roseRed: '#FF1744',
+                        panel: '#151A23',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { 
+            background-color: #0B0F19; 
+            color: #E2E0D8; 
+        }
+        body::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: 0;
+            pointer-events: none;
+        }
+        
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        
+        /* Custom Range Slider */
+        .custom-range {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+            z-index: 30;
+        }
+        .custom-range::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: #fff;
+            cursor: pointer;
+            margin-top: -6px;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.8);
+            transition: transform 0.1s;
+        }
+        .custom-range::-webkit-slider-thumb:hover {
+            transform: scale(1.4);
+        }
+        .custom-range::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+        }
+        
+        /* Custom Scrollbar for Echo Box */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+        }
+
+        .fade-in { animation: fadeIn 0.5s ease-out forwards; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Glowing text class */
+        .glow-text {
+            text-shadow: 0 0 20px currentColor;
+        }
+    </style>
+</head>
+<body class="h-screen w-screen font-sans antialiased selection:bg-white/20 flex flex-col relative overflow-x-hidden md:overflow-hidden">
+
+    <!-- Global Background Glow -->
+    <div id="global-glow" class="absolute inset-0 pointer-events-none transition-all duration-1000 opacity-20" style="background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.05) 0%, #0B0F19 100%);"></div>
+
+    <!-- Header -->
+    <header class="h-auto md:h-20 shrink-0 border-b border-white/10 flex flex-col md:flex-row items-center justify-between px-4 md:px-8 py-4 md:py-0 bg-black/20 backdrop-blur-md relative z-20 gap-4 md:gap-0">
+        <div class="flex items-baseline gap-3 w-full md:w-auto justify-between md:justify-start">
+            <h1 class="text-lg md:text-xl tracking-[0.2em] font-light text-white/90 uppercase">
+                <span class="font-bold">周期之眼</span>
+            </h1>
+            <span class="text-[10px] text-white/40 tracking-widest font-mono">EYE OF CYCLES 1978-2025</span>
+        </div>
+        
+        <div class="flex flex-col md:flex-row items-start md:items-center gap-4 md:gap-8 w-full md:w-auto">
+            <!-- Principal Input -->
+            <div class="flex flex-col w-full md:w-auto">
+                <label class="text-[9px] uppercase tracking-[0.2em] text-white/40 mb-1">1978年起始本金</label>
+                <div class="flex items-center gap-2">
+                    <span class="text-white/40 font-mono text-sm">¥</span>
+                    <input type="number" id="ui-principal" class="bg-transparent border-b border-white/20 text-xl font-mono focus:outline-none focus:border-white w-full md:w-32 pb-1 transition-colors" value="100000" />
+                </div>
+            </div>
+            
+            <!-- Search Box -->
+            <div class="relative w-full md:w-80" id="search-container">
+                <label class="text-[9px] uppercase tracking-[0.2em] text-white/40 mb-1 absolute -top-5 left-0 hidden md:block">检索资产时空坐标</label>
+                <div class="relative">
+                    <input type="text" id="ui-search" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2.5 text-sm text-truth focus:outline-none focus:bg-white/10 focus:border-white/30 transition-all placeholder:text-white/20 shadow-inner" placeholder="输入资产代码或名称..." autocomplete="off">
+                    <button id="btn-show-all" class="absolute right-10 top-2.5 text-[10px] text-white/40 hover:text-white transition-colors border border-white/10 px-2 py-0.5 rounded bg-white/5 z-10">ALL</button>
+                    <svg class="w-4 h-4 text-white/30 absolute right-4 top-3 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                </div>
+                <!-- Dropdown -->
+                <div id="ui-dropdown" class="absolute top-full left-0 w-full mt-2 bg-[#10141D] border border-white/10 rounded-lg shadow-2xl z-50 hidden max-h-[40vh] overflow-y-auto custom-scrollbar backdrop-blur-3xl"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 flex flex-col md:flex-row p-4 md:p-6 gap-4 md:gap-6 min-h-0 relative z-10 overflow-y-auto md:overflow-hidden pb-10 md:pb-6">
+        
+        <!-- Left: Chart & Time Track Area -->
+        <div class="flex-1 min-h-[50vh] md:min-h-0 flex flex-col bg-white/5 border border-white/10 rounded-2xl overflow-hidden backdrop-blur-xl relative shadow-2xl shrink-0">
+            <!-- Year Watermark Overlay -->
+            <div class="absolute top-4 md:top-8 left-4 md:left-10 pointer-events-none select-none z-0">
+                <div id="ui-chart-year" class="text-[60px] md:text-[120px] leading-none font-mono font-bold text-white/[0.03] tracking-tighter">2025</div>
+            </div>
+            
+            <!-- Chart Canvas -->
+            <div class="flex-1 relative p-4 md:p-6 pb-2 z-10 w-full h-full">
+                <canvas id="mainChart"></canvas>
+            </div>
+            
+            <!-- Time Track Overlay / Slider -->
+            <div class="h-14 md:h-16 border-t border-white/10 px-4 md:px-10 flex items-center relative z-20 bg-black/20 group">
+                <input type="range" id="ui-timeline" class="custom-range w-full" min="1978" max="2025" value="2025" step="1">
+                <!-- Timeline Ticks -->
+                <div class="absolute inset-x-4 md:inset-x-10 bottom-2 md:bottom-3 flex justify-between text-[10px] text-white/30 font-mono pointer-events-none">
+                    <span class="hidden md:inline">1978</span><span class="md:hidden">'78</span>
+                    <span class="hidden md:inline">1985</span><span class="md:hidden">'85</span>
+                    <span class="hidden md:inline">1992</span><span class="md:hidden">'92</span>
+                    <span class="hidden md:inline">2000</span><span class="md:hidden">'00</span>
+                    <span class="hidden md:inline">2008</span><span class="md:hidden">'08</span>
+                    <span class="hidden md:inline">2015</span><span class="md:hidden">'15</span>
+                    <span class="hidden md:inline">2025</span><span class="md:hidden">'25</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: War Room Dashboard -->
+        <div class="w-full md:w-96 flex flex-col gap-4 md:gap-6 shrink-0">
+            
+            <!-- Value Metrics Card -->
+            <div class="bg-white/5 border border-white/10 rounded-2xl p-5 md:p-6 backdrop-blur-xl relative overflow-hidden group shadow-2xl flex-shrink-0">
+                <!-- Hover Glow -->
+                <div class="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                
+                <div class="flex justify-between items-start mb-6">
+                    <h3 class="text-[10px] uppercase tracking-[0.2em] text-white/40 flex items-center gap-2">
+                        <div class="w-2 h-2 rounded-full bg-white/40 shadow-[0_0_8px_currentColor] animate-pulse" id="status-dot"></div>
+                        实时市值评估 (<span id="ui-display-year" class="text-white/80 font-mono">2025</span>)
+                    </h3>
+                    <span id="ui-asset-code" class="text-[10px] font-mono bg-white/10 text-white/60 px-2 py-0.5 rounded">--</span>
+                </div>
+                
+                <div class="text-[32px] md:text-[40px] leading-none font-mono font-light tracking-tight mb-8 text-white transition-colors duration-500 glow-text" id="ui-final-value">
+                    ¥0.00
+                </div>
+
+                <div class="grid grid-cols-2 gap-4 border-t border-white/10 pt-5 md:pt-6">
+                    <div class="flex flex-col gap-2">
+                        <span class="text-[10px] uppercase tracking-[0.2em] text-white/40">总回报率 (ROI)</span>
+                        <div class="text-xl md:text-2xl font-mono transition-colors duration-500" id="ui-roi">+0.00%</div>
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <span class="text-[10px] uppercase tracking-[0.2em] text-white/40">年复合增长 (CAGR)</span>
+                        <div class="text-xl md:text-2xl font-mono transition-colors duration-500" id="ui-cagr">+0.00%</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- History Echo Box -->
+            <div class="flex-1 min-h-[250px] md:min-h-0 bg-white/5 border border-white/10 rounded-2xl p-5 md:p-6 backdrop-blur-xl flex flex-col gap-4 overflow-hidden shadow-2xl">
+                <h3 class="text-[10px] uppercase tracking-[0.2em] text-white/40 flex items-center gap-2 shrink-0">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    历史回音壁 (Echoes)
+                </h3>
+                
+                <div class="overflow-y-auto custom-scrollbar pr-2 flex-1 flex flex-col gap-4">
+                    <p id="ui-narrative" class="text-sm text-white/60 leading-relaxed italic border-l-2 border-white/20 pl-3">
+                        --
+                    </p>
+
+                    <div class="h-px w-full bg-gradient-to-r from-white/10 to-transparent my-2 shrink-0"></div>
+                    
+                    <div id="ui-events-container" class="text-[15px] text-white/90 leading-relaxed font-light min-h-[100px]">
+                        <span id="ui-events" class="inline"></span><span class="animate-pulse font-mono text-white/40">_</span>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+    </main>
+
+    <!-- 脱水风全库视图 (Dehydrated Master Catalog Modal) -->
+    <div id="ui-db-modal" class="fixed inset-0 z-50 hidden flex-col items-center justify-center transition-opacity duration-300 backdrop-blur-2xl">
+        <div class="absolute inset-0 bg-[#0B0F19]/80 pointer-events-none"></div>
+        <div class="relative w-[95vw] md:w-[85vw] max-w-6xl h-[85vh] bg-[#151A23]/80 border border-white/10 rounded-2xl shadow-2xl flex flex-col overflow-hidden m-4">
+            <!-- Header -->
+            <div class="px-6 md:px-10 py-5 border-b border-white/10 flex justify-between items-center bg-black/40 shrink-0">
+                <h2 class="text-xs md:text-sm tracking-[0.3em] text-white/60 uppercase font-light">
+                    <span class="font-bold text-white">Eye of Cycles</span> Master Catalog 
+                    <span id="catalog-count" class="text-[9px] bg-white/10 px-2 py-0.5 rounded ml-3 font-mono">100 ASSETS</span>
+                </h2>
+                <button id="btn-close-modal" class="text-white/40 hover:text-white transition-transform hover:rotate-90 duration-300">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <!-- Masonry Grid Content -->
+            <div id="modal-catalog-grid" class="flex-1 overflow-y-auto custom-scrollbar p-6 md:p-10 columns-1 md:columns-2 lg:columns-3 gap-10">
+                <!-- Populated via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Scripts -->
+    <script src="./database.js"></script>
+    <script src="./core.js"></script>
+    <script src="./ui.js"></script>
+</body>
+</html>
